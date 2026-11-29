@@ -1,0 +1,29 @@
+name: Ultron Android
+on:
+  push:
+    branches: [ultron-android]
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build Android app
+        working-directory: ultron
+        run: gradle --no-daemon :app:assembleDebug
+      - name: Verify and publish installable APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp ultron/app/build/outputs/apk/debug/app-debug.apk Ultron.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Ultron.apk
+          gh release create "ultron-${GITHUB_SHA:0:12}" Ultron.apk --target "$GITHUB_SHA" --prerelease --title "Ultron for Android" --notes "Wake listener and scheduled spoken briefings. Debug signed."

@@ -1,0 +1,4 @@
+# Ultron Wake for Android
+Open this directory in Android Studio with JDK 17, Android SDK 35, Android Gradle Plugin 8.7.3 and Gradle 8.9. If prompted for a Gradle installation, select Gradle 8.9. Build the debug APK, install it and open Ultron Wake.
+Grant microphone and notification access, then tap Record wake phrase and say “Hey Ultron”. Tap Start listening while the app is visible. The foreground service analyses microphone frames locally and compares speech with the enrolled phrase. It posts a notification on a match. Unlock and tap it to open your private Ultron site. To stop the microphone, open Ultron Wake and tap Stop listening.
+Detection is experimental. Enroll in a quiet room, test once with the screen on and again after locking. Android power management, competing microphone apps and notification settings can affect operation. No automatic microphone start on boot.
