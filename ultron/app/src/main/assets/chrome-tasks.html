@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#101721"><title>Ultron · Tasks</title>
+<style>*{box-sizing:border-box}body{background:#101721;color:#f0f5f8;font:17px/1.5 system-ui,sans-serif;margin:0}main{width:min(100%,640px);margin:30px auto;padding:18px}h1{font-size:2.25rem;margin:.3em 0}button,input{font:inherit}button{background:#274456;color:white;border:0;border-radius:9px;padding:8px 14px}form,li{display:flex;align-items:center;gap:10px}form input{flex:1;min-width:0}input[type=text]{background:#182330;color:white;padding:10px;border:1px solid #718397;border-radius:8px}ul{padding:0}li{padding:12px 0;border-bottom:1px solid #344350}li span{flex:1;overflow-wrap:anywhere}small{color:#b7c8d7}input:checked+span{text-decoration:line-through}</style>
+<main><small>ULTRON</small><h1>My tasks</h1><form><input type="text" required maxlength="2000" aria-label="New task" placeholder="Add a task"><button>Add</button></form><ul></ul><small id="status" role="status">Connecting to Ultron…</small></main>
+<script>
+const key=location.hash.slice(1)||sessionStorage.getItem('ultronKey');
+if(location.hash){sessionStorage.setItem('ultronKey',key);history.replaceState(null,'','/')}
+const statusLine=document.querySelector('#status'),form=document.querySelector('form'),input=form.querySelector('input'),list=document.querySelector('ul');
+let serial=Promise.resolve(),last='';
+async function request(delta){
+ if(!key)throw Error('Open this page from Ultron on your phone.');
+ const headers={Authorization:'Bearer '+key};const opts={headers,cache:'no-store'};
+ if(delta){opts.method='POST';headers['Content-Type']='application/json';opts.body=JSON.stringify(delta)}
+ const response=await fetch('/tasks',opts);
+ if(!response.ok)throw Error('Reopen synced tasks from the Ultron app.');
+ const rows=await response.json(),next=JSON.stringify(rows);
+ if(next!==last||delta){list.textContent='';for(const r of rows){
+   const li=document.createElement('li'),box=document.createElement('input'),title=document.createElement('span'),del=document.createElement('button');
+   box.type='checkbox';box.checked=r.done;box.setAttribute('aria-label','Complete '+r.text);
+   title.textContent=r.text;del.textContent='Remove';
+   box.onchange=()=>enqueue({put:[{...r,done:box.checked}]});del.onclick=()=>enqueue({remove:[r.id]});
+   li.append(box,title,del);list.append(li);
+ }last=next}
+ statusLine.textContent=rows.length?'Synced with Ultron on this phone.':'All clear. Tasks added here also appear in Ultron.';
+}
+function enqueue(delta){const op=serial.then(()=>request(delta));serial=op.catch(()=>{last='';statusLine.textContent='Connection lost. Open synced tasks from Ultron to reconnect.'});return op;}
+form.onsubmit=async event=>{event.preventDefault();const text=input.value.trim();if(!text)return;
+ const button=form.querySelector('button');if(button.disabled)return;button.disabled=true;
+ try{await enqueue({put:[{id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),text,done:false}]});if(input.value.trim()===text)input.value=''}catch{}finally{button.disabled=false}};
+async function poll(){if(!document.hidden)try{await enqueue()}catch{}setTimeout(poll,1500)}poll();
+</script></html>

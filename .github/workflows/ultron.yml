@@ -21,16 +21,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - name: Install browser test driver
+        working-directory: ultron
+        run: npm install --no-save --ignore-scripts playwright-core@1.55.0
       - name: Build Android app
         working-directory: ultron
-        run: gradle --no-daemon :app:assembleDebug
+        run: gradle --no-daemon :app:testDebugUnitTest :app:assembleDebug
       - name: Verify and publish installable APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp ultron/app/build/outputs/apk/debug/app-debug.apk Ultron.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose Ultron.apk
-          gh release create "ultron-${GITHUB_SHA:0:12}" Ultron.apk --target "$GITHUB_SHA" --prerelease --title "Ultron for Android" --notes "Wake listener and scheduled spoken briefings. Debug signed."
+          gh release create "ultron-${GITHUB_SHA:0:12}" Ultron.apk --target "$GITHUB_SHA" --prerelease --title "Ultron for Android" --notes "Local Chrome task sync, hands-free commands and scheduled spoken briefings. Debug signed."
       - name: Report build outcome
         if: always()
         env:

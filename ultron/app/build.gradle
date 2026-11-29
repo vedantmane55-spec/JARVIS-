@@ -2,7 +2,14 @@ plugins { id 'com.android.application' version '8.7.3' }
 android {
     namespace 'in.vedyya.ultron'
     compileSdk 35
-    defaultConfig { applicationId 'in.vedyya.ultron'; minSdk 26; targetSdk 35; versionCode 2; versionName '1.1' }
+    defaultConfig { applicationId 'in.vedyya.ultron'; minSdk 26; targetSdk 35; versionCode 3; versionName '1.2' }
 }
 
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+
+android { testOptions { unitTests.includeAndroidResources = true } }
+dependencies {
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.14.1'
+}

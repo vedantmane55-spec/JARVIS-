@@ -28,6 +28,10 @@ public class Home extends Activity {
                 startForegroundService(new Intent(this,Wake.class).setAction(label.startsWith("Record")?"train":"listen"));
             });
         }
+        Button browser=new Button(this);browser.setText("Open synced tasks in Chrome");layout.addView(browser);
+        browser.setOnClickListener(v->BrowserSync.open(this));
+        Button stopSync=new Button(this);stopSync.setText("Stop browser sync");layout.addView(stopSync);
+        stopSync.setOnClickListener(v->stopService(new Intent(this,BrowserSync.class)));
         Morning.controls(this,layout);
         ScrollView scroll=new ScrollView(this);scroll.addView(layout);setContentView(scroll);
     }
