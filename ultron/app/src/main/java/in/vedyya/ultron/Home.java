@@ -15,7 +15,7 @@ public class Home extends Activity {
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
         LinearLayout layout=new LinearLayout(this);layout.setOrientation(1);layout.setPadding(32,72,32,32);
-        TextView instructions=new TextView(this);instructions.setText("Ultron Wake\n\nRecord “Hey Ultron” in a quiet room. Tap Start, then lock the screen. After the tone, say “add task revise IoT”, “read tasks”, or “what time is it”. Wake matching runs on your phone. Commands use your Android speech provider.");
+        TextView instructions=new TextView(this);instructions.setText("Ultron Wake\n\nRecord “Hey Ultron” in a quiet room. Tap Start, then lock the screen. After the tone, ask a question such as “What is DNS?” or say “read tasks”. Wake matching runs on your phone. Commands use your Android speech provider.");
         layout.addView(instructions);status=new TextView(this);layout.addView(status);
         for(String label:new String[]{"Record wake phrase","Start listening","Stop listening"}){
             Button button=new Button(this);button.setText(label);layout.addView(button);
@@ -28,6 +28,7 @@ public class Home extends Activity {
                 startForegroundService(new Intent(this,Wake.class).setAction(label.startsWith("Record")?"train":"listen"));
             });
         }
+        AiKey.controls(this,layout);
         Button browser=new Button(this);browser.setText("Open synced tasks in Chrome");layout.addView(browser);
         browser.setOnClickListener(v->BrowserSync.open(this));
         Button stopSync=new Button(this);stopSync.setText("Stop browser sync");layout.addView(stopSync);

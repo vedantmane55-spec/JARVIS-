@@ -9,6 +9,7 @@ import java.util.*;
 import java.util.concurrent.*;
 
 final class VoiceCommand {
+    private final GeminiAnswers ai=new GeminiAnswers();
     private final Wake host;
     private final Handler main=new Handler(Looper.getMainLooper());
     private SpeechRecognizer recognizer;
@@ -26,7 +27,7 @@ final class VoiceCommand {
             int current=++session;
             try{begin(current);}catch(RuntimeException e){host.status("Speech provider unavailable");finish(current);}
         });
-        if(!latch.await(60,TimeUnit.SECONDS))main.post(()->{if(waiting==latch)finish(session);});
+        if(!latch.await(120,TimeUnit.SECONDS))main.post(()->{if(waiting==latch)finish(session);});
     }
     private void begin(int current){
         if(!SpeechRecognizer.isRecognitionAvailable(host)){host.status("Enable an Android speech recognition provider.");finish(current);return;}
@@ -38,7 +39,15 @@ final class VoiceCommand {
                 if(current!=session)return;
                 ArrayList<String> results=b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
                 if(results==null||results.isEmpty()){finish(current);return;}
-                releaseRecognizer();reply(current,interpret(results.get(0)));
+                releaseRecognizer();
+                String question=results.get(0),local=interpret(question);
+                if(local!=null){reply(current,local);return;}
+                String language=locale().getDisplayLanguage(Locale.ENGLISH);
+                host.status("Thinking…");
+                new Thread(()->{
+                    String answer=ai.answer(host,question,language);
+                    main.post(()->{if(session==current&&host.active)reply(current,answer);});
+                },"Ultron answers").start();
             }
             public void onError(int error){if(current==session){host.status("Voice recognition "+error+". Say the wake phrase to retry.");finish(current);}}
             public void onBeginningOfSpeech(){} public void onRmsChanged(float n){} public void onBufferReceived(byte[] b){}
@@ -59,11 +68,11 @@ final class VoiceCommand {
                 try{Tasks.add(host,q.substring(prefix.length()).trim());return "Task saved. "+q.substring(prefix.length());}catch(Exception e){return "Could not save task.";}
             }
         }
-        if(lc.contains("time")||lc.contains("वाजले")||lc.contains("समय")||lc.contains("बजे"))return java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,locale()).format(new Date());
-        if(lc.contains("task")||lc.contains("briefing")||lc.contains("काम")||lc.contains("ब्रीफिंग")){
+        if(lc.matches("(what time is it|what is the time|what.s the time|current time|time|किती वाजले( आहेत)?|कितने बजे हैं)"))return java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT,locale()).format(new Date());
+        if(lc.matches("(read( my)? tasks|show( my)? tasks|my tasks|morning briefing|briefing|काम वाच|माझी कामे सांग|मेरे काम बताओ|ब्रीफिंग)")){
             String tasks=(Tasks.pending(host)+" "+Morning.prefs(host).getString("text","")).trim();return tasks.isEmpty()?"All tasks clear.":tasks;
         }
-        return "Try add task, read tasks, or what time is it.";
+        return null;
     }
     private void reply(int current,String text){
         host.status(text);
