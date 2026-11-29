@@ -24,7 +24,7 @@ public class Morning extends BroadcastReceiver {
     }
     static void controls(Activity a,LinearLayout panel){
         SharedPreferences p=prefs(a);TextView title=new TextView(a);title.setText("Morning briefing");title.setTextSize(22);panel.addView(title);
-        TextView tip=new TextView(a);tip.setText("Write the tasks you want to hear every morning, or share text from another app. Save a time, then try Read now to check your voice and media volume.");panel.addView(tip);
+        TextView tip=new TextView(a);tip.setText("Tasks from Open Ultron assistant are included automatically. Write any extra briefing notes here. Save a time, then try Read now to check your voice and media volume.");panel.addView(tip);
         EditText message=new EditText(a);message.setHint("Tasks to read aloud");message.setMinLines(2);message.setMaxLines(6);
         String shared=Intent.ACTION_SEND.equals(a.getIntent().getAction())?a.getIntent().getStringExtra(Intent.EXTRA_TEXT):null;
         message.setText(shared==null?p.getString("text",""):shared);panel.addView(message);
@@ -36,7 +36,7 @@ public class Morning extends BroadcastReceiver {
         for(String text:new String[]{"Save daily briefing","Read now","Turn off briefing","Open Ultron assistant"}){
             Button b=new Button(a);b.setText(text);panel.addView(b);
             b.setOnClickListener(v->{
-                if(text.startsWith("Open")){a.startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse("https://vedyya-ultron.robustdecor17.chatgpt.site/")));return;}
+                if(text.startsWith("Open")){a.startActivity(new Intent(a,Assistant.class));return;}
                 if(text.startsWith("Turn")){p.edit().putBoolean("enabled",false).apply();schedule(a);status.setText("Daily briefing off");return;}
                 p.edit().putString("text",message.getText().toString()).putInt("language",lang.getSelectedItemPosition()).apply();
                 if(text.equals("Read now")){a.startForegroundService(new Intent(a,ReadAloud.class));return;}

@@ -22,7 +22,7 @@ public class ReadAloud extends Service {
         int lang=Morning.prefs(this).getInt("language",0);
         Locale locale=new Locale(new String[]{"en","mr","hi"}[lang],"IN");
         if(voice.setLanguage(locale)<0){failed("Install the selected voice in Android speech settings");return;}
-        String tasks=Morning.prefs(this).getString("text","").trim();
+        String tasks=(Tasks.pending(this)+" "+Morning.prefs(this).getString("text","")).trim();
         String words=new String[]{"Good morning. ","शुभ सकाळ. ","सुप्रभात। "}[lang]+DateFormat.getDateInstance(DateFormat.FULL,locale).format(new Date())+". "+(tasks.isEmpty()?new String[]{"No tasks saved.","आज कोणतेही काम नोंदवलेले नाही.","आज कोई काम दर्ज नहीं है।"}[lang]:tasks);
         voice.setOnUtteranceProgressListener(new UtteranceProgressListener(){public void onStart(String id){}public void onDone(String id){if(id.equals("last"))stopSelf();}public void onError(String id){main.post(()->failed("Speech playback failed"));}});
         for(int offset=0;offset<words.length();){

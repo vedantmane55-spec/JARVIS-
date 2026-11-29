@@ -7,8 +7,10 @@
  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
  <uses-permission android:name="android.permission.WAKE_LOCK"/>
- <queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
+ <uses-permission android:name="android.permission.INTERNET"/>
+ <queries><intent><action android:name="android.speech.RecognitionService"/></intent><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries>
  <application android:allowBackup="false" android:label="Ultron Wake" android:theme="@android:style/Theme.Material.NoActionBar">
+  <activity android:name=".Assistant" android:exported="false"/>
   <activity android:name=".Home" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter><intent-filter><action android:name="android.intent.action.SEND"/><category android:name="android.intent.category.DEFAULT"/><data android:mimeType="text/plain"/></intent-filter></activity>
   <service android:name=".Wake" android:foregroundServiceType="microphone" android:exported="false"/>
   <service android:name=".ReadAloud" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
