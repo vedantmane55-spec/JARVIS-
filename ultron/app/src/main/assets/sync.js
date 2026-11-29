@@ -18,7 +18,7 @@
     const canonical=JSON.parse(e.data),local=rows(),pending=delta(sent||[],local);
     const merged=new Map(canonical.map(r=>[r.id,r]));
     for(const id of pending.remove)merged.delete(id);for(const r of pending.put)merged.set(r.id,r);
-    saved.task=Array.from(merged.values());previous=canonical;sent=null;
+    saved.task=Array.from(merged.values());previous=canonical.map(r=>({...r}));sent=null;
     localStorage.setItem('ultron.sync.base',JSON.stringify(canonical));original();draw('task');
     if(pending.put.length||pending.remove.length)send();
   };
